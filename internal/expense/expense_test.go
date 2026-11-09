@@ -1,13 +1,12 @@
 package expense
 
 import (
-	
 	"testing"
 )
 
 func TestNewExpense(t *testing.T) {
 	title := "Food"
-	amount := 150.0
+	amount := int64(2550)
 	got := NewExpense(title, amount)
 
 	want := Expense{
@@ -29,7 +28,7 @@ func TestIsValid(t *testing.T) {
 			name: "Все заполнено корректно",
 			expense: Expense{
 				Title:  "Food",
-				Amount: 150.0,
+				Amount: 150,
 			},
 			wantValid: true,
 		},
@@ -38,7 +37,7 @@ func TestIsValid(t *testing.T) {
 			name: "Ошибка: Название не может быть пустым",
 			expense: Expense{
 				Title:  "",
-				Amount: 150.0,
+				Amount: 150,
 			},
 			wantValid: false,
 		},
@@ -54,7 +53,7 @@ func TestIsValid(t *testing.T) {
 			name: "Ошибка: Стоимость не может быть = 0",
 			expense: Expense{
 				Title:  "Food",
-				Amount: 0.0,
+				Amount: 0,
 			},
 			wantValid: false,
 		},
@@ -84,9 +83,9 @@ func TestUpdateAmount(t *testing.T) {
 	tests := []struct {
 		name       string
 		expense    Expense
-		amount     float64
+		amount     int64
 		wantErr    bool
-		wantAmount float64
+		wantAmount int64
 	}{
 		{
 			name: "Корректное изменение суммы",
@@ -126,10 +125,10 @@ func TestUpdateAmount(t *testing.T) {
 			err := got.UpdateAmount(tt.amount)
 
 			if (err != nil) != tt.wantErr {
-				t.Errorf("Тест провален")
+				t.Errorf("ожидали ошибку: %v, получили ошибку: %v", tt.wantErr, err)
 			}
 			if got.Amount != tt.wantAmount {
-				t.Errorf("Тест провален. Некорректная сумма ")
+				t.Errorf("ожидали сумму %d, получили %d", tt.wantAmount, got.Amount)
 			}
 		})
 	}

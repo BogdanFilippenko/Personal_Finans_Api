@@ -5,7 +5,7 @@ import ("fmt"
 func main(){
 	fmt.Println("Personal_Finans_Api started")
 	title :="Food"
-	amount := 150.0
+	amount := int64(150)
 	expenseItem := expense.NewExpense(title, amount)
 	fmt.Println(expenseItem)
 }

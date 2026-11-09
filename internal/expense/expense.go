@@ -6,12 +6,12 @@ import (
 )
 
 type Expense struct {
-	Title  string  //название расхода
-	Amount float64 //стоимость
+	Title  string //название расхода
+	Amount int64  //стоимость
 }
 
 // ф-ция создания расхода (заполняем поля и возвращеем структуру)
-func NewExpense(title string, amount float64) Expense {
+func NewExpense(title string, amount int64) Expense {
 
 	return Expense{
 		Title:  title,
@@ -31,7 +31,7 @@ func (e Expense) IsValid() bool {
 }
 
 // изменение стоимости
-func (e *Expense) UpdateAmount(amount float64) error {
+func (e *Expense) UpdateAmount(amount int64) error {
 	if amount <= 0 {
 		return errors.New("Сумма должна быть > 0")
 
