@@ -5,6 +5,12 @@ import (
 	"strings"
 )
 
+var (
+	ErrInvalidTitle  = errors.New("некорректное название расхода")
+	ErrInvalidAmount = errors.New("некорректная сумма")
+	ErrNotFound      = errors.New("расход не найден")
+)
+
 type Expense struct {
 	Title  string //название расхода
 	Amount int64  //стоимость
@@ -19,21 +25,22 @@ func NewExpense(title string, amount int64) Expense {
 	}
 }
 
-// проверка корректного ввода
-func (e Expense) IsValid() bool {
+
+
+func (e Expense) Validate() error {
 	if strings.TrimSpace(e.Title) == "" {
-		return false
+		return ErrInvalidTitle
 	}
 	if e.Amount <= 0 {
-		return false
+		return ErrInvalidAmount
 	}
-	return true
+	return nil
 }
 
 // изменение стоимости
 func (e *Expense) UpdateAmount(amount int64) error {
 	if amount <= 0 {
-		return errors.New("Сумма должна быть > 0")
+		return ErrInvalidAmount
 
 	}
 	e.Amount = amount

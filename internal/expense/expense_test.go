@@ -1,6 +1,8 @@
 package expense
 
 import (
+	"errors"
+
 	"testing"
 )
 
@@ -18,73 +20,12 @@ func TestNewExpense(t *testing.T) {
 	}
 }
 
-func TestIsValid(t *testing.T) {
-	tests := []struct {
-		name      string
-		expense   Expense
-		wantValid bool
-	}{
-		{
-			name: "Все заполнено корректно",
-			expense: Expense{
-				Title:  "Food",
-				Amount: 150,
-			},
-			wantValid: true,
-		},
-
-		{
-			name: "Ошибка: Название не может быть пустым",
-			expense: Expense{
-				Title:  "",
-				Amount: 150,
-			},
-			wantValid: false,
-		},
-		{
-			name: "Ошибка: Стоимость не может быть отрицательной",
-			expense: Expense{
-				Title:  "Food",
-				Amount: -50,
-			},
-			wantValid: false,
-		},
-		{
-			name: "Ошибка: Стоимость не может быть = 0",
-			expense: Expense{
-				Title:  "Food",
-				Amount: 0,
-			},
-			wantValid: false,
-		},
-		{
-			name: "Название из пробелов",
-			expense: Expense{
-				Title:  "   ",
-				Amount: 100,
-			},
-			wantValid: false,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := tt.expense.IsValid()
-
-			if got != tt.wantValid {
-				t.Errorf("ожидали: %v, получили: %v ", tt.wantValid, got)
-			}
-
-		})
-	}
-}
-
 func TestUpdateAmount(t *testing.T) {
 	tests := []struct {
 		name       string
 		expense    Expense
 		amount     int64
-		wantErr    bool
+		wantErr    error
 		wantAmount int64
 	}{
 		{
@@ -94,7 +35,7 @@ func TestUpdateAmount(t *testing.T) {
 				Amount: 100,
 			},
 			amount:     150,
-			wantErr:    false,
+			wantErr:    nil,
 			wantAmount: 150,
 		},
 		{
@@ -104,7 +45,7 @@ func TestUpdateAmount(t *testing.T) {
 				Amount: 100,
 			},
 			amount:     -50,
-			wantErr:    true,
+			wantErr:    ErrInvalidAmount,
 			wantAmount: 100,
 		},
 		{
@@ -114,7 +55,7 @@ func TestUpdateAmount(t *testing.T) {
 				Amount: 100,
 			},
 			amount:     0,
-			wantErr:    true,
+			wantErr:    ErrInvalidAmount,
 			wantAmount: 100,
 		},
 	}
@@ -124,7 +65,7 @@ func TestUpdateAmount(t *testing.T) {
 			got := tt.expense
 			err := got.UpdateAmount(tt.amount)
 
-			if (err != nil) != tt.wantErr {
+			if !errors.Is(err, tt.wantErr) {
 				t.Errorf("ожидали ошибку: %v, получили ошибку: %v", tt.wantErr, err)
 			}
 			if got.Amount != tt.wantAmount {
@@ -133,4 +74,68 @@ func TestUpdateAmount(t *testing.T) {
 		})
 	}
 
+}
+
+func TestValidate(t *testing.T) {
+	tests := []struct {
+		name    string
+		expense Expense
+		wantErr error
+	}{
+		{
+			name: "Корректный расход",
+			expense: Expense{
+				Title:  "food",
+				Amount: 100,
+			},
+			wantErr: nil,
+		},
+		{
+			name: "Пустое название",
+			expense: Expense{
+				Title:  "",
+				Amount: 100,
+			},
+			wantErr: ErrInvalidTitle,
+		},
+		{
+			name: "Название из пробелов",
+			expense: Expense{
+				Title:  "    ",
+				Amount: 100,
+			},
+			wantErr: ErrInvalidTitle,
+		},
+		{
+			name: "Отрицательная сумма",
+			expense: Expense{
+				Title:  "food",
+				Amount: -100,
+			},
+			wantErr: ErrInvalidAmount,
+		},
+		{
+			name: "Нулевая сумма",
+			expense: Expense{
+				Title:  "food",
+				Amount: 0,
+			},
+			wantErr: ErrInvalidAmount,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := tt.expense.Validate()
+			if tt.wantErr == nil {
+				if err != nil {
+					t.Errorf("Не ожидали ошибки, а получили: %v", err)
+				}
+			} else {
+				if !errors.Is(err, tt.wantErr) {
+					t.Errorf("Ожидали ошибку %v, получили: %v", tt.wantErr, err)
+				}
+			}
+
+		})
+	}
 }
