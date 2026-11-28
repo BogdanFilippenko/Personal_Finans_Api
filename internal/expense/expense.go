@@ -12,8 +12,8 @@ var (
 )
 
 type Expense struct {
-	Title  string //название расхода
-	Amount int64  //стоимость
+	Title  string //name of expense
+	Amount int64  //cost of expense
 }
 
 // ф-ция создания расхода (заполняем поля и возвращеем структуру)
@@ -24,8 +24,6 @@ func NewExpense(title string, amount int64) Expense {
 		Amount: amount,
 	}
 }
-
-
 
 func (e Expense) Validate() error {
 	if strings.TrimSpace(e.Title) == "" {
