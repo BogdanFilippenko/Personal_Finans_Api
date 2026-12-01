@@ -12,8 +12,8 @@ var (
 )
 
 type Expense struct {
-	Title  string //name of expense
-	Amount int64  //cost of expense
+	Title  string `json:"title"`
+	Amount int64  `json:"amount"`
 }
 
 // ф-ция создания расхода (заполняем поля и возвращеем структуру)

@@ -1,8 +1,8 @@
 package expense
 
 import (
+	"encoding/json"
 	"errors"
-
 	"testing"
 )
 
@@ -136,6 +136,109 @@ func TestValidate(t *testing.T) {
 				}
 			}
 
+		})
+	}
+}
+
+func TestExpenseMarshal(t *testing.T) {
+	expenseItem := Expense{
+		Title:  "Food",
+		Amount: 1500,
+	}
+
+	data, err := json.Marshal(expenseItem)
+	if err != nil {
+		t.Fatalf("Получили ошибку %v", err)
+	}
+	got := string(data)
+	want := `{"title":"Food","amount":1500}`
+	if got != want {
+		t.Errorf("Ожидали %q, получили %q", want, got)
+	}
+}
+
+func TestExpenseUnmarshal(t *testing.T) {
+	tests := []struct {
+		name    string
+		data    string
+		want    Expense
+		wantErr bool
+	}{
+		{
+			name: "Корректный JSON",
+			data: `{"title":"Food","amount":1500}`,
+			want: Expense{
+				Title:  "Food",
+				Amount: 1500,
+			},
+			wantErr: false,
+		},
+		{
+			name:    "Некорректный синтаксис JSON",
+			data:    `{"title":"Food","amount":1500`,
+			want:    Expense{},
+			wantErr: true,
+		},
+		{
+			name:    "Строка вместо числовой суммы",
+			data:    `{"title":"Food","amount":"1500"}`,
+			want:    Expense{},
+			wantErr: true,
+		},
+		{
+			name: "Отсутствует поле amount",
+			data: `{"title":"Food"}`,
+			want: Expense{
+				Title:  "Food",
+				Amount: 0,
+			},
+			wantErr: false,
+		},
+		{
+			name: "Отрицательная сумма",
+			data: `{"title":"Food","amount":-1500}`,
+			want: Expense{
+				Title:  "Food",
+				Amount: -1500,
+			},
+			wantErr: false,
+		},
+		{
+			name:    "Пустой JSON-объект",
+			data:    `{}`,
+			want:    Expense{},
+			wantErr: false,
+		},
+		{
+			name: "Неизвестное поле",
+			data: `{"title":"Food","amount":1500,"category":"Food"}`,
+			want: Expense{
+				Title:  "Food",
+				Amount: 1500,
+			},
+			wantErr: false,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var expenseItem Expense
+			data := []byte(tt.data)
+
+			err := json.Unmarshal(data, &expenseItem)
+			gotErr := err != nil
+
+			if gotErr != tt.wantErr {
+				t.Fatalf("Ожидали наличие ошибки: %t, получили: %t, ошибка: %v",
+					tt.wantErr, gotErr, err)
+			}
+
+			if gotErr {
+				return
+			}
+
+			if expenseItem != tt.want {
+				t.Errorf("Ожидали %+v, получили %+v", tt.want, expenseItem)
+			}
 		})
 	}
 }
